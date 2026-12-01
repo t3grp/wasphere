@@ -152,8 +152,9 @@ export class MessagesService implements OnApplicationShutdown {
     messageId: string,
     emoji: string,
     fromMe?: boolean,
+    participant?: string,
   ): Promise<SendResult> {
-    return this.registry.withFailover(sessionId, (p) => p.sendReaction(sessionId, to, messageId, emoji, fromMe ?? false));
+    return this.registry.withFailover(sessionId, (p) => p.sendReaction(sessionId, to, messageId, emoji, fromMe ?? false, participant));
   }
 
   async sendTemplate(

@@ -183,6 +183,7 @@ export interface IWhatsAppAdapter {
     messageId: string,
     emoji: string,
     fromMe?: boolean,
+    participant?: string,
   ): Promise<SendResult>;
 
   sendGif(

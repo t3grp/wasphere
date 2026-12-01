@@ -220,6 +220,7 @@ export interface MessageProvider {
     messageId: string,
     emoji: string,
     fromMe: boolean,
+    participant?: string,
   ): Promise<SendResult>;
   sendInteractive(
     sessionId: string,

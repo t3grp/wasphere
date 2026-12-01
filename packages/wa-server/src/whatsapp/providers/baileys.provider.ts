@@ -131,8 +131,9 @@ export class BaileysProvider implements MessageProvider {
     messageId: string,
     emoji: string,
     fromMe: boolean,
+    participant?: string,
   ): Promise<SendResult> {
-    return this.adapter.sendReaction(sessionId, to, messageId, emoji, fromMe);
+    return this.adapter.sendReaction(sessionId, to, messageId, emoji, fromMe, participant);
   }
 
   sendInteractive(

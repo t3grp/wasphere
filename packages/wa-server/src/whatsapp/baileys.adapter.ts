@@ -1396,6 +1396,7 @@ export class BaileysAdapter implements IWhatsAppAdapter, OnModuleInit {
     messageId: string,
     emoji: string,
     fromMe?: boolean,
+    participant?: string,
   ): Promise<SendResult> {
     const sock = this.getSocket(sessionId);
     await this.applyRandomDelay(sessionId);
@@ -1406,7 +1407,9 @@ export class BaileysAdapter implements IWhatsAppAdapter, OnModuleInit {
         // fromMe must be true to react to a message WE sent — otherwise WhatsApp
         // looks for a (non-existent) inbound message with that id and the
         // reaction silently no-ops.
-        key: { remoteJid: jid, id: messageId, fromMe: fromMe ?? false },
+        // participant is the author of the message in a group. It is added only when given,
+        // so the key is unchanged otherwise.
+        key: { remoteJid: jid, id: messageId, fromMe: fromMe ?? false, ...(participant ? { participant } : {}) },
       },
     });
     return { messageId: result?.key?.id, status: 'sent' };
