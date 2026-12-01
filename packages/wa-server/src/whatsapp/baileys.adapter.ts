@@ -371,7 +371,7 @@ export class BaileysAdapter implements IWhatsAppAdapter, OnModuleInit {
 
     let version: [number, number, number];
     try {
-      const fetched = await fetchLatestWaWebVersion();
+      const fetched = await fetchLatestWaWebVersion({ timeout: 10000 });
       // The helper never throws: it returns isLatest false when sw.js cannot be read.
       if (!fetched.isLatest) throw new Error('WA Web version not resolved');
       version = fetched.version;
