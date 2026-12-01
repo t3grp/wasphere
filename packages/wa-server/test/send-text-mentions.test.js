@@ -24,12 +24,12 @@ test('DTO: mentions omitted or empty is valid', async () => {
   assert.equal((await mentionErrors([])).length, 0);
 });
 
-test('DTO: user and LID jids are valid', async () => {
-  assert.equal((await mentionErrors([USER, LID])).length, 0);
+test('DTO: user and LID jids are valid, including a 20-digit user part', async () => {
+  assert.equal((await mentionErrors([USER, LID, '1'.repeat(20) + '@lid'])).length, 0);
 });
 
 test('DTO: invalid jids are rejected', async () => {
-  const bad = ['Helen', '+15551230001', '15551230001', '15551230001@g.us', '15551230001@c.us', 'abc@s.whatsapp.net', `${USER} `];
+  const bad = ['Helen', '+15551230001', '15551230001', '15551230001@g.us', '15551230001@c.us', 'abc@s.whatsapp.net', `${USER} `, '1'.repeat(60) + '@s.whatsapp.net', '1'.repeat(21) + '@lid'];
   for (const jid of bad) {
     assert.equal((await mentionErrors([USER, jid])).length, 1, `should reject ${JSON.stringify(jid)}`);
   }

@@ -15,10 +15,10 @@ export class SendTextDto {
   @IsOptional() @IsString() @MaxLength(100) quotedId?: string;
 
   @ApiPropertyOptional({
-    description: 'WhatsApp JIDs to @-mention in the text (user@s.whatsapp.net or user@lid), up to 20. The text must contain each mention as @<number>. Leave empty for a message without mentions.',
+    description: 'WhatsApp JIDs to @-mention (user@s.whatsapp.net or user@lid), up to 20. Only Baileys sessions send mentions; the Meta Cloud provider sends the text without them. Each mention should appear in the text as @<number>, or WhatsApp does not show it as a mention. Leave empty for a message without mentions.',
     example: ['14155552671@s.whatsapp.net'],
     type: [String],
     maxItems: 20,
   })
-  @IsOptional() @IsArray() @ArrayMaxSize(20) @Matches(/^\d+@(s\.whatsapp\.net|lid)$/, { each: true }) mentions?: string[];
+  @IsOptional() @IsArray() @ArrayMaxSize(20) @MaxLength(40, { each: true }) @Matches(/^\d{1,20}@(s\.whatsapp\.net|lid)$/, { each: true }) mentions?: string[];
 }
