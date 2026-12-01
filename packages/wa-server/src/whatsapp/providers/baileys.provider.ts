@@ -71,7 +71,7 @@ export class BaileysProvider implements MessageProvider {
     text: string,
     opts?: OutboundTextOpts,
   ): Promise<SendResult> {
-    return this.adapter.sendText(sessionId, to, text, opts?.quotedMessageId);
+    return this.adapter.sendText(sessionId, to, text, opts?.quotedMessageId, opts?.mentions);
   }
 
   sendMedia(sessionId: string, to: string, m: OutboundMedia): Promise<SendResult> {

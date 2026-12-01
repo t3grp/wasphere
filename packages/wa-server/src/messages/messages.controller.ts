@@ -48,7 +48,7 @@ export class MessagesController {
     @Param('sessionId', ValidateSessionIdPipe) sid: string,
     @Body() body: SendTextDto,
   ) {
-    return this.messagesService.sendText(sid, body.to, body.text, body.quotedId);
+    return this.messagesService.sendText(sid, body.to, body.text, body.quotedId, body.mentions);
   }
 
   @Post('image')

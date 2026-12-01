@@ -100,6 +100,7 @@ export interface IWhatsAppAdapter {
     to: string,
     text: string,
     quotedMessageId?: string,
+    mentions?: string[],
   ): Promise<SendResult>;
 
   sendImage(

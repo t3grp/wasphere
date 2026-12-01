@@ -1158,6 +1158,7 @@ export class BaileysAdapter implements IWhatsAppAdapter, OnModuleInit {
     to: string,
     text: string,
     quotedMessageId?: string,
+    mentions?: string[],
   ): Promise<SendResult> {
     const sock = this.getSocket(sessionId);
     await this.applyRandomDelay(sessionId);
@@ -1170,7 +1171,9 @@ export class BaileysAdapter implements IWhatsAppAdapter, OnModuleInit {
       options.quoted = quotedMsg ?? { key: { id: quotedMessageId } };
     }
 
-    const result = await sock.sendMessage(jid, { text }, options);
+    // Without mentions the payload stays exactly { text }, as before this change.
+    const content = mentions?.length ? { text, mentions } : { text };
+    const result = await sock.sendMessage(jid, content, options);
     return { messageId: result?.key?.id, status: 'sent' };
   }
 
