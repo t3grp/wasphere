@@ -13,6 +13,7 @@ const TO = '15551230002@s.whatsapp.net';
 
 function serviceWithProvider() {
   const seen = [];
+  const routed = [];
   const provider = {
     sendText: async (sid, to, text, opts) => {
       seen.push({ sid, to, text, opts });
@@ -20,8 +21,8 @@ function serviceWithProvider() {
     },
   };
   const service = Object.create(MessagesService.prototype);
-  service.registry = { withFailover: async (sid, op) => op(provider) };
-  return { service, seen };
+  service.registry = { withFailover: async (sid, op) => { routed.push(sid); return op(provider); } };
+  return { service, seen, routed };
 }
 
 test('controller: passes body.quotedId and body.mentions to the service', async () => {
@@ -33,9 +34,10 @@ test('controller: passes body.quotedId and body.mentions to the service', async 
 });
 
 test('service: passes session, recipient and text through unchanged', async () => {
-  const { service, seen } = serviceWithProvider();
+  const { service, seen, routed } = serviceWithProvider();
   await service.sendText('s1', TO, 'hi @Helen', 'FAKE-Q-1', [USER]);
-  assert.deepStrictEqual(seen, [{ sid: 's1', to: TO, text: 'hi @Helen', opts: { quotedMessageId: 'FAKE-Q-1', mentions: [USER] } }]);
+  assert.deepStrictEqual(routed, ['s1']);
+  assert.deepStrictEqual(seen,[{ sid: 's1', to: TO, text: 'hi @Helen', opts: { quotedMessageId: 'FAKE-Q-1', mentions: [USER] } }]);
 });
 
 test('service: without a quote or mentions the provider gets undefined options', async () => {
