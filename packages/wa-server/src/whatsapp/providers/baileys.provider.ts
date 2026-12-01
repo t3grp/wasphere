@@ -71,7 +71,7 @@ export class BaileysProvider implements MessageProvider {
     text: string,
     opts?: OutboundTextOpts,
   ): Promise<SendResult> {
-    return this.adapter.sendText(sessionId, to, text, opts?.quotedMessageId);
+    return this.adapter.sendText(sessionId, to, text, opts?.quotedMessageId, opts?.mentions);
   }
 
   sendMedia(sessionId: string, to: string, m: OutboundMedia): Promise<SendResult> {
@@ -131,8 +131,9 @@ export class BaileysProvider implements MessageProvider {
     messageId: string,
     emoji: string,
     fromMe: boolean,
+    participant?: string,
   ): Promise<SendResult> {
-    return this.adapter.sendReaction(sessionId, to, messageId, emoji, fromMe);
+    return this.adapter.sendReaction(sessionId, to, messageId, emoji, fromMe, participant);
   }
 
   sendInteractive(

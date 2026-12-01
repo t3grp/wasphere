@@ -63,6 +63,8 @@ export type ProviderCredentials = BaileysCredentials | MetaCredentials;
 
 export interface OutboundTextOpts {
   quotedMessageId?: string;
+  /** WhatsApp JIDs to @-mention. Baileys only; the Meta Cloud provider ignores them. */
+  mentions?: string[];
 }
 
 export type OutboundMediaKind =
@@ -218,6 +220,7 @@ export interface MessageProvider {
     messageId: string,
     emoji: string,
     fromMe: boolean,
+    participant?: string,
   ): Promise<SendResult>;
   sendInteractive(
     sessionId: string,

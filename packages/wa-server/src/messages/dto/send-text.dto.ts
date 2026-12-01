@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, MaxLength } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, MaxLength, IsArray, ArrayMaxSize, Matches } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class SendTextDto {
@@ -13,4 +13,12 @@ export class SendTextDto {
     example: null,
   })
   @IsOptional() @IsString() @MaxLength(100) quotedId?: string;
+
+  @ApiPropertyOptional({
+    description: 'WhatsApp JIDs to @-mention (user@s.whatsapp.net or user@lid), up to 20. Only Baileys sends mentions; other providers, including Meta Cloud and failover to them, send the text without mentions. Each mention should appear in the text as @<number>. Leave empty for a message without mentions.',
+    example: ['14155552671@s.whatsapp.net'],
+    type: [String],
+    maxItems: 20,
+  })
+  @IsOptional() @IsArray() @ArrayMaxSize(20) @MaxLength(40, { each: true }) @Matches(/^\d{1,20}@(s\.whatsapp\.net|lid)$/, { each: true }) mentions?: string[];
 }

@@ -43,10 +43,11 @@ export class MessagesService implements OnApplicationShutdown {
   // failover (design §2.3, §11). v1.2: the registry resolves to Baileys and no
   // fallback is configured by default, so behaviour is unchanged.
 
-  async sendText(sessionId: string, to: string, text: string, quotedId?: string): Promise<SendResult> {
-    return this.registry.withFailover(sessionId, (p) =>
-      p.sendText(sessionId, to, text, quotedId ? { quotedMessageId: quotedId } : undefined),
-    );
+  async sendText(sessionId: string, to: string, text: string, quotedId?: string, mentions?: string[]): Promise<SendResult> {
+    const opts = quotedId || mentions?.length
+      ? { ...(quotedId ? { quotedMessageId: quotedId } : {}), ...(mentions?.length ? { mentions } : {}) }
+      : undefined;
+    return this.registry.withFailover(sessionId, (p) => p.sendText(sessionId, to, text, opts));
   }
 
   async sendImage(sessionId: string, to: string, imageUrl: string, caption?: string): Promise<SendResult> {
@@ -151,8 +152,9 @@ export class MessagesService implements OnApplicationShutdown {
     messageId: string,
     emoji: string,
     fromMe?: boolean,
+    participant?: string,
   ): Promise<SendResult> {
-    return this.registry.withFailover(sessionId, (p) => p.sendReaction(sessionId, to, messageId, emoji, fromMe ?? false));
+    return this.registry.withFailover(sessionId, (p) => p.sendReaction(sessionId, to, messageId, emoji, fromMe ?? false, participant));
   }
 
   async sendTemplate(

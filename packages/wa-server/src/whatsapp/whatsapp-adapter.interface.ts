@@ -100,6 +100,7 @@ export interface IWhatsAppAdapter {
     to: string,
     text: string,
     quotedMessageId?: string,
+    mentions?: string[],
   ): Promise<SendResult>;
 
   sendImage(
@@ -182,6 +183,7 @@ export interface IWhatsAppAdapter {
     messageId: string,
     emoji: string,
     fromMe?: boolean,
+    participant?: string,
   ): Promise<SendResult>;
 
   sendGif(
