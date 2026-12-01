@@ -23,10 +23,12 @@ async function participantErrors(participant) {
   return (await dtoErrors({ participant })).filter((e) => e.property === 'participant');
 }
 
-test('DTO: participant omitted, user jid and LID jid are valid', async () => {
+test('DTO: participant omitted or null, user jid, LID jid and a 20-digit LID are valid', async () => {
   assert.equal((await dtoErrors({})).length, 0);
+  assert.equal((await participantErrors(null)).length, 0);
   assert.equal((await participantErrors(AUTHOR)).length, 0);
   assert.equal((await participantErrors(LID)).length, 0);
+  assert.equal((await participantErrors('1'.repeat(20) + '@lid')).length, 0);
 });
 
 test('DTO: invalid participant jids are rejected', async () => {
@@ -51,15 +53,15 @@ function stubAdapter() {
   return { adapter, sent };
 }
 
-test('adapter: reaction key is unchanged when participant is omitted or undefined', async () => {
+test('adapter: reaction key is unchanged when participant is omitted, undefined or null', async () => {
   const expected = { react: { text: '👍', key: { remoteJid: TO, id: MSG, fromMe: false } } };
-  const { adapter, sent } = stubAdapter();
-  const r1 = await adapter.sendReaction('s1', TO, MSG, '👍', false);
-  const r2 = await adapter.sendReaction('s1', TO, MSG, '👍', false, undefined);
-  assert.deepStrictEqual(sent.map((s) => s.content), [expected, expected]);
-  assert.deepStrictEqual(sent.map((s) => s.options), [undefined, undefined]);
-  assert.deepStrictEqual(r1, { messageId: 'FAKE-MSG-8', status: 'sent' });
-  assert.deepStrictEqual(r2, { messageId: 'FAKE-MSG-8', status: 'sent' });
+  for (const extra of [[], [undefined], [null]]) {
+    const { adapter, sent } = stubAdapter();
+    const r = await adapter.sendReaction('s1', TO, MSG, '👍', false, ...extra);
+    assert.deepStrictEqual(sent[0].content, expected, `participant ${JSON.stringify(extra)}`);
+    assert.equal(sent[0].options, undefined);
+    assert.deepStrictEqual(r, { messageId: 'FAKE-MSG-8', status: 'sent' });
+  }
 });
 
 test('adapter: a group reaction puts the participant in the key', async () => {

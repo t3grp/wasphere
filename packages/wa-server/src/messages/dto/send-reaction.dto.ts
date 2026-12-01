@@ -18,7 +18,7 @@ export class SendReactionDto {
   @IsOptional() @IsBoolean() fromMe?: boolean;
 
   @ApiPropertyOptional({
-    description: 'WhatsApp JID of the author of the message you react to (user@s.whatsapp.net or user@lid). Needed in group chats when the message is from someone else; leave empty in direct chats. Only the Baileys provider uses it; other providers, including Meta Cloud and failover to them, ignore it.',
+    description: 'WhatsApp JID of the author of the message you react to (user@s.whatsapp.net or user@lid). Needed in group chats when the message is from someone else; omit it in direct chats. Only the Baileys provider uses it; other providers, including Meta Cloud and failover to them, ignore it.',
     example: '923001234567@s.whatsapp.net',
     maxLength: 64,
   })
