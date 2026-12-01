@@ -6,7 +6,7 @@ import { BadRequestException, HttpException, HttpStatus, Injectable, NotFoundExc
 import makeWASocket, {
   DisconnectReason,
   useMultiFileAuthState,
-  fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   makeCacheableSignalKeyStore,
   WASocket,
   WAMessageKey,
@@ -69,12 +69,10 @@ function sanitiseReason(raw: string): string {
   return SAFE_DISCONNECT_REASONS[raw] ?? 'Disconnected';
 }
 
-// Fallback WA protocol version used when fetchLatestBaileysVersion() fails.
-// Source: @whiskeysockets/baileys src/Defaults/baileys-version.json as of 2026-05-20
-//   (Baileys 6.7.21, last verified against WhiskeySockets/Baileys commit history)
-// Refresh this constant whenever Baileys is upgraded or when connection failures
-// suggest WhatsApp has rotated its minimum accepted version.
-const WA_VERSION_FALLBACK: [number, number, number] = [2, 3000, 1015901307];
+// Fallback WA Web version used when fetchLatestWaWebVersion() cannot read sw.js.
+// Source: WhatsApp Web sw.js client_revision, read 2026-12-01 (2.3000.1056616254).
+// Refresh when connections fail with 405 (client_too_old) and the live version is newer.
+const WA_VERSION_FALLBACK: [number, number, number] = [2, 3000, 1056616254];
 
 async function resolveMediaBuffer(url: string, maxBytes: number): Promise<Buffer> {
   if (url.startsWith('data:')) {
@@ -398,11 +396,15 @@ export class BaileysAdapter implements IWhatsAppAdapter, OnModuleInit {
 
     let version: [number, number, number];
     try {
-      const fetched = await fetchLatestBaileysVersion();
+      // fetchLatestBaileysVersion() returns Baileys' own lagging constant (2.3000.1043857760 on 1 Dec 2026, WhatsApp answered 405).
+      // fetchLatestWaWebVersion() reads the live revision from web.whatsapp.com/sw.js. It never throws: isLatest false means it failed.
+      // 'timeout' is not a fetch option, so abort with a signal.
+      const fetched = await fetchLatestWaWebVersion({ signal: AbortSignal.timeout(10000) });
+      if (!fetched.isLatest) throw new Error('WA Web version not resolved');
       version = fetched.version;
     } catch {
       version = WA_VERSION_FALLBACK;
-      console.warn(`[${sessionId}] fetchLatestBaileysVersion failed (likely proxy-only network), using WA_VERSION_FALLBACK`);
+      console.warn(`[${sessionId}] fetchLatestWaWebVersion failed, using WA_VERSION_FALLBACK`);
     }
 
     const socketOptions: Parameters<typeof makeWASocket>[0] = {
