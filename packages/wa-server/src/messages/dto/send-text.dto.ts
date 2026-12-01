@@ -15,7 +15,7 @@ export class SendTextDto {
   @IsOptional() @IsString() @MaxLength(100) quotedId?: string;
 
   @ApiPropertyOptional({
-    description: 'WhatsApp JIDs to @-mention (user@s.whatsapp.net or user@lid), up to 20. Only Baileys sessions send mentions; the Meta Cloud provider sends the text without them. Each mention should appear in the text as @<number>, or WhatsApp does not show it as a mention. Leave empty for a message without mentions.',
+    description: 'WhatsApp JIDs to @-mention (user@s.whatsapp.net or user@lid), up to 20. Only Baileys sends mentions; other providers, including Meta Cloud and failover to them, send the text without mentions. Each mention should appear in the text as @<number>. Leave empty for a message without mentions.',
     example: ['14155552671@s.whatsapp.net'],
     type: [String],
     maxItems: 20,

@@ -1,8 +1,10 @@
-// Wiring tests for optional @-mentions: MessagesService.sendText builds the provider options, and
-// BaileysProvider.sendText forwards them to the adapter. Stubs only; all numbers and ids are fake.
+// Wiring tests for optional @-mentions: MessagesController passes the body to the service, MessagesService.sendText
+// builds the provider options, and BaileysProvider.sendText forwards them to the adapter. Stubs only; all numbers
+// and ids are fake.
 const { test } = require('node:test');
 const assert = require('node:assert');
 require('reflect-metadata');
+const { MessagesController } = require('../dist/messages/messages.controller');
 const { MessagesService } = require('../dist/messages/messages.service');
 const { BaileysProvider } = require('../dist/whatsapp/providers/baileys.provider');
 
@@ -21,6 +23,20 @@ function serviceWithProvider() {
   service.registry = { withFailover: async (sid, op) => op(provider) };
   return { service, seen };
 }
+
+test('controller: passes body.quotedId and body.mentions to the service', async () => {
+  const calls = [];
+  const service = { sendText: async (...args) => { calls.push(args); return { messageId: 'FAKE-MSG-4', status: 'sent' }; } };
+  const controller = new MessagesController(service);
+  await controller.sendText('s1', { to: TO, text: 'hi @Helen', quotedId: 'FAKE-Q-1', mentions: [USER] });
+  assert.deepStrictEqual(calls[0], ['s1', TO, 'hi @Helen', 'FAKE-Q-1', [USER]]);
+});
+
+test('service: passes session, recipient and text through unchanged', async () => {
+  const { service, seen } = serviceWithProvider();
+  await service.sendText('s1', TO, 'hi @Helen', 'FAKE-Q-1', [USER]);
+  assert.deepStrictEqual(seen, [{ sid: 's1', to: TO, text: 'hi @Helen', opts: { quotedMessageId: 'FAKE-Q-1', mentions: [USER] } }]);
+});
 
 test('service: without a quote or mentions the provider gets undefined options', async () => {
   const { service, seen } = serviceWithProvider();
